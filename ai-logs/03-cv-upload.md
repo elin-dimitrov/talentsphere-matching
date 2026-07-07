@@ -1,0 +1,17 @@
+## The field for candidate summary must allow to upload cv as file not just description.
+
+Architected file upload system with text extraction capabilitiesArchitected file upload system with text extraction capabilitiesGood addition — recruiters paste text far less often than they have a PDF. Let me build it: a multipart upload endpoint with text extraction (PDF/DOCX/TXT), frontend file input, tests, and docs.Architected file upload integration with dynamic form validationArchitected file upload integration with dynamic form validationNow the frontend — file input on the candidate form, and the fetch logic to route to the right endpoint:Edited 4 filesEdited 4 filesNow tests — including real PDF and DOCX files generated on the fly:Strategized handling corrupt file exceptions gracefullyStrategized handling corrupt file exceptions gracefullyOne failure: python-docx raises zipfile.BadZipFile for corrupt files, which my extraction handler didn't catch. Fixing:Verified completion and prepared documentation updateVerified completion and prepared documentation updateDone — 22 tests passing (9 new). Here's what changed:
+Backend
+
+New app/extraction.py — turns an uploaded file into plain text: .pdf via pypdf, .docx via python-docx (paragraphs and tables, since CVs love table layouts), .txt/.md directly. Lazy imports, same pattern as the embedder.
+New endpoint POST /api/candidates/upload (multipart: name + file). Extracted text is stored and embedded exactly like a pasted profile, so everything downstream — matching, listing, deletion — has a single code path. The original file is deliberately not stored: it adds personal-data surface without improving matching (a nice fairness/GDPR talking point).
+Error handling with distinct status codes: 413 for files over 5 MB, 415 for unsupported types, 422 for corrupt files, and a specifically worded 422 for scanned PDFs (no text layer → OCR is documented as out of scope).
+Dependencies added via uv add: pypdf, python-docx, python-multipart (FastAPI needs the last one for any Form/File endpoint) — pyproject and lockfile updated automatically.
+
+Frontend
+
+The candidate form now has a file input under the textarea ("…or upload a CV"). If a file is chosen it goes multipart to /upload; otherwise pasted text goes to the JSON endpoint; if neither, a validation toast. The api() helper learned not to force a JSON Content-Type on FormData — the browser must set the multipart boundary itself (a classic bug worth mentioning if asked).
+
+Tests — tests/test_upload.py generates real files in-memory: DOCX via python-docx itself, and a PDF built by hand as a minimal five-object document (no extra test dependency). Covers all three formats end-to-end, ranking of an uploaded candidate, plus every error path. One genuine bug was caught by the corrupt-docx test: python-docx throws zipfile.BadZipFile for garbage input, which I hadn't caught initially — an honest "the tests caught a bug" story for the interview.
+README — feature mention, a new design-decision paragraph (extract-and-discard rationale, guardrails, OCR limitation), updated diagram and layout.
+To pull this into your local repo: replace backend/app/, backend/tests/, backend/pyproject.toml, backend/uv.lock, frontend/, and README.md from the zip, then run uv sync and uv run pytest to confirm 22 passing on your machine.

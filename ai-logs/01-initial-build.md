@@ -1,0 +1,15 @@
+## I had the task bellow assigned to me I'am applying basic information of the project: # AI-Powered Candidate Matching Service**Overview - I want to use FastApi , SqlLite
+ -Sente basic project description
+## The Assistant
+I'm planning a full stack solution with FastAPI for the backend, sentence-transformers for embeddings, SQLite for storage, a simple frontend, comprehensive tests, and documentation. The main consideration is that sentence-transformers needs to download a pre-trained model during setup, which should work fine through pip.
+I'll structure this as a complete project with a backend API, database models, embedding logic for job-candidate matching, a lightweight HTML/CSS/JS frontend to avoid build complexity, and tests using mocked embeddings. Let me check the frontend design guidelines to ensure the UI is solid.
+
+For the design decisions, I'm going with FastAPI, SQLite with SQLAlchemy for persistence, and storing embeddings as JSON blobs computed at insert time. I'll use sentence-transformers' all-MiniLM-L6-v2 model loaded as a lazy singleton, abstracted behind a protocol so I can inject a fake embedder for testing. For similarity matching, I'm sticking with numpy's dot product for cosine similarity to keep dependencies light rather than adding sklearn. The frontend will be plain HTML/CSS/JavaScript served as static files from FastAPI, and I'll use dependency injection with an in-memory SQLite database and a fake embedder for deterministic testing
+What's inside: a FastAPI backend (jobs/candidates CRUD + a /api/jobs/{id}/matches endpoint), all-MiniLM-L6-v2 embeddings computed on write and stored as JSON in SQLite, a pure numpy cosine-ranking function, a plain HTML/CSS/JS frontend served by the same process (no CORS, one command to run), a Dockerfile that pre-bakes the model, a demo-data seeder, and a README that explains every trade-off — including a couple of details worth mentioning in your walkthrough: candidate names are deliberately not embedded (fairness — fits TalentSphere's stated mission), and the tests inject a deterministic fake embedder through FastAPI's dependency override, so CI never downloads a model and ranking assertions are provable rather than flaky. The interviewer will almost certainly ask about the testing strategy and "what would you change at scale" — the README's trade-offs section is essentially your talking points for that.
+
+Before you submit, do these things:
+
+Run it once for real on your machine: pip install -r requirements.txt (this pulls PyTorch, so it's a big install — with uv it'll be much faster: uv pip install -r requirements.txt), then uvicorn app.main:app --reload from backend/, seed the demo data, and click through the UI. The first embed request downloads the ~90 MB model.
+Export this conversation and commit it into ai-logs/ — it's a required deliverable. On claude.ai you can copy the conversation text or use a share link; save it as ai-logs/claude-conversation.md.
+Edit the "AI assistant usage" section in the README (there's a TODO marker) so it honestly reflects your workflow, then git init, commit, push to a public repo, and reply with the URL.
+
