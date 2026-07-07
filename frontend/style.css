@@ -1,0 +1,321 @@
+/* TalentSphere AI — prototype UI
+   Design notes: light, tool-like interface. One accent color (petrol teal)
+   reserved for actions and the match-score bars, which are the visual
+   centerpiece of the app. System font stack keeps it dependency-free. */
+
+:root {
+  --bg: #f4f7f8;
+  --panel: #ffffff;
+  --ink: #1c2b33;
+  --ink-soft: #5b6d76;
+  --line: #dde5e9;
+  --accent: #0e7c7b;
+  --accent-soft: #e3f2f1;
+  --danger: #b3423a;
+  --radius: 10px;
+  font-size: 16px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.5;
+}
+
+.topbar {
+  padding: 1.25rem 2rem 1rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 1.35rem;
+  letter-spacing: -0.01em;
+}
+
+.accent { color: var(--accent); }
+
+.tagline {
+  margin: 0.15rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.2fr;
+  gap: 1.25rem;
+  padding: 1.5rem 2rem 3rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+@media (max-width: 1000px) {
+  .layout { grid-template-columns: 1fr; }
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+
+.panel h2 {
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+}
+
+.entity-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+
+.entity-form input,
+.entity-form textarea {
+  font: inherit;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fbfdfd;
+  resize: vertical;
+}
+
+.entity-form input:focus-visible,
+.entity-form textarea:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.file-label {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  margin-bottom: -0.3rem;
+}
+
+input[type="file"] {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+input[type="file"]::file-selector-button {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.7rem;
+  margin-right: 0.6rem;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.55rem 0.9rem;
+  border: none;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+
+button:hover { filter: brightness(1.08); }
+
+button.ghost {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  padding: 0.3rem 0.6rem;
+  font-size: 0.85rem;
+}
+
+button.delete {
+  background: transparent;
+  color: var(--danger);
+  border: none;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.4rem;
+}
+
+.entity-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.entity-list li {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+}
+
+.entity-list .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.entity-list .name { font-weight: 600; font-size: 0.95rem; }
+
+.entity-list .snippet {
+  margin: 0.25rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.entity-list li.selected { border-color: var(--accent); background: var(--accent-soft); }
+
+.hint { color: var(--ink-soft); font-size: 0.9rem; }
+
+.mode-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  margin: -0.4rem 0 0.75rem;
+  cursor: pointer;
+}
+
+.mode-toggle input { accent-color: var(--accent); }
+
+.mode-hint { color: var(--ink-soft); }
+
+.breakdown {
+  margin: 0.3rem 0 0;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Expandable candidate profile in match results */
+button.expand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.expand:hover { color: var(--accent); }
+
+.chevron {
+  display: inline-block;
+  margin-right: 0.3rem;
+  color: var(--accent);
+  font-size: 0.8rem;
+  transition: transform 0.15s ease;
+}
+
+.chevron.open { transform: rotate(90deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron { transition: none; }
+}
+
+.profile-full {
+  max-height: 240px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  padding: 0.5rem 0.6rem;
+  margin-top: 0.45rem;
+  background: #fbfdfd;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.empty { color: var(--ink-soft); font-size: 0.9rem; font-style: italic; }
+
+/* Match results */
+.match {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.match:last-child { border-bottom: none; }
+
+.match .head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.match .rank { color: var(--ink-soft); font-size: 0.8rem; margin-right: 0.4rem; }
+
+.match .score-label {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.scorebar {
+  margin-top: 0.35rem;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  overflow: hidden;
+}
+
+.scorebar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scorebar > span { transition: none; }
+}
+
+.match .snippet {
+  margin: 0.35rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+
+.results-job {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  margin: 0 0 0.75rem;
+}
+
+.toast {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: #fff;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  z-index: 10;
+}

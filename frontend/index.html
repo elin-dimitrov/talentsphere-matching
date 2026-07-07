@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TalentSphere AI — Candidate Matching</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>TalentSphere <span class="accent">AI</span></h1>
+    <p class="tagline">Semantic candidate matching — meaning over keywords</p>
+  </header>
+
+  <main class="layout">
+    <!-- Jobs column -->
+    <section class="panel" aria-labelledby="jobs-heading">
+      <h2 id="jobs-heading">Jobs</h2>
+      <form id="job-form" class="entity-form">
+        <input id="job-title" type="text" placeholder="Job title (e.g. Senior Python Developer)" required maxlength="200" />
+        <textarea id="job-description" rows="5" placeholder="Paste the job description…" required></textarea>
+        <button type="submit">Add job</button>
+      </form>
+      <ul id="job-list" class="entity-list" aria-live="polite"></ul>
+    </section>
+
+    <!-- Candidates column -->
+    <section class="panel" aria-labelledby="candidates-heading">
+      <h2 id="candidates-heading">Candidates</h2>
+      <form id="candidate-form" class="entity-form">
+        <input id="candidate-name" type="text" placeholder="Candidate name" required maxlength="200" />
+        <textarea id="candidate-profile" rows="5" placeholder="Paste the candidate's profile / CV summary…"></textarea>
+        <label class="file-label" for="candidate-file">…or upload a CV (.pdf, .docx, .txt, .md)</label>
+        <input id="candidate-file" type="file" accept=".pdf,.docx,.txt,.md" />
+        <button type="submit">Add candidate</button>
+      </form>
+      <ul id="candidate-list" class="entity-list" aria-live="polite"></ul>
+    </section>
+
+    <!-- Match results column -->
+    <section class="panel panel--results" aria-labelledby="results-heading">
+      <h2 id="results-heading">Match ranking</h2>
+      <label class="mode-toggle">
+        <input type="checkbox" id="hybrid-mode" checked />
+        Hybrid scoring <span class="mode-hint">(semantic + keyword coverage)</span>
+      </label>
+      <p id="results-hint" class="hint">
+        Pick a job on the left and press <strong>Rank candidates</strong> to see who fits best.
+      </p>
+      <div id="results" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
